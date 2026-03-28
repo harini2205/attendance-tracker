@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useTransition } from 'react';
+import { useActionState, useEffect, useTransition, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { calculateAttendanceAction } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { CalculationState } from '@/lib/types';
-import { Calculator, Save, PartyPopper, Frown, TrendingDown, Sparkles, TrendingUp } from 'lucide-react';
+import { Calculator, Save, PartyPopper, Frown, TrendingDown, Sparkles, TrendingUp, Beaker } from 'lucide-react';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -128,6 +128,92 @@ function AttendanceIncreasePrediction({ attended, total }: { attended: number; t
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function CustomSimulation({ attended, total }: { attended: number; total: number }) {
+  const [bunkCount, setBunkCount] = useState('');
+  const [attendCount, setAttendCount] = useState('');
+  const [bunkResult, setBunkResult] = useState<{ percentage: number; isSafe: boolean } | null>(null);
+  const [attendResult, setAttendResult] = useState<{ percentage: number; isSafe: boolean } | null>(null);
+
+  const handleSimulateBunk = () => {
+    const bunks = parseInt(bunkCount, 10);
+    if (!isNaN(bunks) && bunks >= 0) {
+      const newTotal = total + bunks;
+      const newPercentage = newTotal > 0 ? (attended / newTotal) * 100 : 0;
+      setBunkResult({ percentage: newPercentage, isSafe: newPercentage >= 75 });
+    } else {
+      setBunkResult(null);
+    }
+  };
+
+  const handleSimulateAttend = () => {
+    const attends = parseInt(attendCount, 10);
+    if (!isNaN(attends) && attends >= 0) {
+      const newAttended = attended + attends;
+      const newTotal = total + attends;
+      const newPercentage = newTotal > 0 ? (newAttended / newTotal) * 100 : 0;
+      setAttendResult({ percentage: newPercentage, isSafe: newPercentage >= 75 });
+    } else {
+      setAttendResult(null);
+    }
+  };
+
+  return (
+    <div className="p-4 rounded-lg bg-secondary/50 dark:bg-black/20 space-y-4">
+      <div className="flex items-start gap-3">
+        <Beaker className="h-6 w-6 mt-1 flex-shrink-0 text-muted-foreground" />
+        <div className="flex-grow">
+          <h4 className="font-semibold text-foreground">Custom Simulation</h4>
+          <p className="text-xs text-muted-foreground">See the impact of custom scenarios.</p>
+        </div>
+      </div>
+      
+      <div className="space-y-4">
+        {/* Bunk Simulation */}
+        <div className="flex flex-col sm:flex-row items-center gap-2">
+          <Input 
+            type="number" 
+            placeholder="Classes to bunk"
+            value={bunkCount}
+            onChange={(e) => setBunkCount(e.target.value)}
+            className="bg-background/50"
+            min="0"
+          />
+          <Button onClick={handleSimulateBunk} className="w-full sm:w-auto" variant="outline" size="sm">Simulate Bunk</Button>
+        </div>
+        {bunkResult && (
+          <div className="text-sm text-center sm:text-left p-2 bg-black/10 rounded-md">
+            <span>After bunking {bunkCount} class{parseInt(bunkCount, 10) !== 1 ? 'es' : ''}, your attendance will be </span>
+            <span className={cn('font-bold', bunkResult.isSafe ? 'text-green-500' : 'text-red-500')}>
+              {bunkResult.percentage.toFixed(2)}%
+            </span>
+          </div>
+        )}
+
+        {/* Attend Simulation */}
+        <div className="flex flex-col sm:flex-row items-center gap-2">
+          <Input 
+            type="number" 
+            placeholder="Classes to attend"
+            value={attendCount}
+            onChange={(e) => setAttendCount(e.target.value)}
+            className="bg-background/50"
+            min="0"
+          />
+          <Button onClick={handleSimulateAttend} className="w-full sm:w-auto" variant="outline" size="sm">Simulate Attend</Button>
+        </div>
+        {attendResult && (
+          <div className="text-sm text-center sm:text-left p-2 bg-black/10 rounded-md">
+            <span>After attending {attendCount} class{parseInt(attendCount, 10) !== 1 ? 'es' : ''}, your attendance will be </span>
+            <span className={cn('font-bold', attendResult.isSafe ? 'text-green-500' : 'text-red-500')}>
+              {attendResult.percentage.toFixed(2)}%
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -272,6 +358,8 @@ export default function AttendanceCalculator() {
           <BunkPrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
 
           <AttendanceIncreasePrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
+          
+          <CustomSimulation attended={state.data.attendedClasses} total={state.data.totalClasses} />
 
           <Button
             onClick={handleSave}
