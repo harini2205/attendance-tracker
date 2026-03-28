@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useTransition } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useTransition } from 'react';
 import { calculateAttendanceAction, saveRecordAction } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -40,7 +40,7 @@ function SubmitButton() {
 }
 
 export default function AttendanceCalculator() {
-  const [state, formAction] = useFormState(calculateAttendanceAction, initialState);
+  const [state, formAction] = useActionState(calculateAttendanceAction, initialState);
   const { toast } = useToast();
   const [isSaving, startSaveTransition] = useTransition();
 
