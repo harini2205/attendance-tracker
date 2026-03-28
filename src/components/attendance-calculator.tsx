@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { CalculationState } from '@/lib/types';
-import { Calculator, Save, BotMessageSquare, PartyPopper, Frown } from 'lucide-react';
+import { Calculator, Save, BotMessageSquare, PartyPopper, Frown, TrendingDown } from 'lucide-react';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -56,6 +56,44 @@ function SubmitButton() {
     </Button>
   );
 }
+
+function BunkPrediction({ attended, total }: { attended: number; total: number }) {
+  if (total === 0) return null;
+
+  const predictions = [1, 2, 3].map(bunks => {
+    const newTotal = total + bunks;
+    const newPercentage = newTotal > 0 ? (attended / newTotal) * 100 : 0;
+    const isSafe = newPercentage >= 75;
+    return {
+      bunks,
+      newPercentage,
+      isSafe,
+    };
+  });
+
+  return (
+    <div className="p-4 rounded-lg bg-secondary/50 dark:bg-black/20">
+      <div className="flex items-start gap-3">
+        <TrendingDown className="h-6 w-6 mt-1 flex-shrink-0 text-muted-foreground" />
+        <div className="flex-grow">
+          <h4 className="font-semibold text-foreground">Bunking Predictions</h4>
+          <p className="text-xs text-muted-foreground">What happens if you skip future classes.</p>
+          <div className="text-sm mt-3 space-y-2">
+            {predictions.map(p => (
+              <div key={p.bunks} className="flex justify-between items-center">
+                <span className="text-muted-foreground">If you bunk {p.bunks} class{p.bunks > 1 ? 'es' : ''}:</span>
+                <span className={cn('font-bold text-base', p.isSafe ? 'text-green-500' : 'text-red-500')}>
+                  {p.newPercentage.toFixed(2)}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 export default function AttendanceCalculator() {
   const [state, formAction] = useActionState(calculateAttendanceAction, initialState);
@@ -157,6 +195,8 @@ export default function AttendanceCalculator() {
                 </div>
               </div>
           </div>
+
+          <BunkPrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
 
           <Button
             onClick={handleSave}
