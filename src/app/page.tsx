@@ -29,10 +29,13 @@ export default function Home() {
     }
   };
 
-  const formattedRecords = records?.map((r) => ({
-    ...r,
-    recordDate: (r.recordDate as any).toDate(),
-  }));
+  const formattedRecords = records
+    ?.filter((r) => r.recordDate) // Filter out records where the server timestamp isn't set yet.
+    .map((r) => ({
+      ...r,
+      // The recordDate is a Firestore Timestamp object; convert it to a JS Date.
+      recordDate: (r.recordDate as any).toDate(),
+    }));
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-blue-100 via-white to-purple-100 dark:from-slate-900 dark:via-purple-950 dark:to-gray-900 flex flex-col items-center p-4 sm:p-6 md:p-8">
