@@ -9,11 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { CalculationState } from '@/lib/types';
-import { Calculator, Save, BotMessageSquare, PartyPopper, Frown, TrendingDown } from 'lucide-react';
+import { Calculator, Save, PartyPopper, Frown, TrendingDown, Sparkles } from 'lucide-react';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
 
 const initialState: CalculationState = {
   data: null,
@@ -173,28 +174,62 @@ export default function AttendanceCalculator() {
       </form>
 
       {state.data && (
-        <div className="p-6 pt-0 animate-in fade-in-50 duration-500 space-y-4">
-          <div className={cn("p-6 rounded-lg text-center transition-all duration-300", 
-            state.data.status === 'Safe' 
-            ? 'bg-green-500/10 text-green-500' 
-            : 'bg-red-500/10 text-red-500')}>
-            {state.data.status === 'Safe' 
-                ? <PartyPopper className="w-12 h-12 mx-auto mb-2" />
-                : <Frown className="w-12 h-12 mx-auto mb-2" />
-            }
-            <div className="text-5xl font-extrabold text-foreground">{state.data.percentage.toFixed(2)}%</div>
-            <div className="text-lg font-semibold mt-1">{state.data.status}</div>
-          </div>
-          
-          <div className="p-4 rounded-lg bg-primary/10">
-              <div className="flex items-start gap-3">
-                <BotMessageSquare className="h-6 w-6 mt-1 flex-shrink-0 text-primary" />
-                <div className="flex-grow">
-                    <h4 className="font-semibold text-primary">AI Guidance</h4>
-                    <p className="text-sm text-muted-foreground mt-1">{state.data.guidanceMessage}</p>
-                </div>
-              </div>
-          </div>
+        <div className="p-6 pt-0 animate-in fade-in-50 duration-500 space-y-6">
+            <Card className="bg-secondary/50 dark:bg-black/20 overflow-hidden">
+                <CardHeader className="bg-black/5">
+                    <CardTitle className="flex items-center gap-2 text-xl">
+                        <Sparkles className="h-5 w-5 text-primary" />
+                        Quick Insights
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 space-y-6">
+                    <p className="text-center text-base font-medium text-foreground/90">{state.data.guidanceMessage}</p>
+
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-baseline">
+                            <span className="text-sm font-medium text-muted-foreground">Attendance Progress</span>
+                            <span className={cn(
+                                "text-2xl font-bold",
+                                state.data.status === 'Safe' ? 'text-green-400' : 'text-red-400'
+                            )}>
+                                {state.data.percentage.toFixed(2)}%
+                            </span>
+                        </div>
+                        <Progress value={state.data.percentage} className="h-3" />
+                         <div className="relative h-1 text-xs text-muted-foreground mt-1">
+                             <div className="absolute w-px h-2 bg-muted-foreground/50 -top-4" style={{ left: '75%' }}></div>
+                             <div className="absolute" style={{ left: '75%', transform: 'translateX(-50%)' }}>
+                               <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-background px-1 rounded text-muted-foreground">75%</span>
+                             </div>
+                           </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                        <div className={cn("p-3 rounded-lg", state.data.status === 'Safe' ? 'bg-green-500/10' : 'bg-red-500/10')}>
+                            <p className="text-xs text-muted-foreground mb-1">Your Status</p>
+                            <p className={cn("text-lg font-bold flex items-center justify-center gap-2", state.data.status === 'Safe' ? 'text-green-500' : 'text-red-500')}>
+                                {state.data.status === 'Safe' ? <PartyPopper size={18}/> : <Frown size={18} />}
+                                {state.data.status}
+                            </p>
+                        </div>
+                    
+                        <div className={cn("p-3 rounded-lg", state.data.status === 'Safe' ? 'bg-blue-500/10' : 'bg-orange-500/10')}>
+                            {state.data.status === 'Safe' && state.data.classesToMiss !== undefined ? (
+                            <>
+                                <p className="text-xs text-muted-foreground mb-1">Bunking Cushion</p>
+                                <p className="text-lg font-bold text-blue-400">{state.data.classesToMiss} Classes</p>
+                            </>
+                            ) : (
+                              state.data.classesToAttend !== undefined &&
+                            <>
+                                <p className="text-xs text-muted-foreground mb-1">Recovery Goal</p>
+                                <p className="text-lg font-bold text-orange-400">Attend {state.data.classesToAttend} Classes</p>
+                            </>
+                            )}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
 
           <BunkPrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
 

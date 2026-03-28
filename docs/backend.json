@@ -34,6 +34,14 @@
           "type": "string",
           "description": "Timestamp indicating when this attendance record was created or saved.",
           "format": "date-time"
+        },
+        "classesToMiss": {
+          "type": "number",
+          "description": "The number of classes that could have been missed while staying above the 75% threshold at the time of record creation."
+        },
+        "classesToAttend": {
+          "type": "number",
+          "description": "The number of classes that needed to be attended to reach the 75% threshold at the time of record creation."
         }
       },
       "required": [

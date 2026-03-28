@@ -30,8 +30,10 @@ const PersonalizedAttendanceGuidanceOutputSchema = z.object({
   guidanceMessage: z
     .string()
     .describe(
-      'A personalized guidance message based on the attendance status.'
+      'A short, engaging guidance message based on the attendance status.'
     ),
+  classesToMiss: z.number().int().min(0),
+  classesToAttend: z.number().int().min(0),
 });
 export type PersonalizedAttendanceGuidanceOutput = z.infer<
   typeof PersonalizedAttendanceGuidanceOutputSchema
@@ -65,15 +67,28 @@ const PersonalizedAttendanceGuidancePromptInputSchema = z.object({
 const personalizedAttendanceGuidancePrompt = ai.definePrompt({
   name: 'personalizedAttendanceGuidancePrompt',
   input: {schema: PersonalizedAttendanceGuidancePromptInputSchema},
-  output: {schema: PersonalizedAttendanceGuidanceOutputSchema},
-  prompt: `You are an attendance guidance assistant. Provide a personalized message based on the user's attendance.
+  output: {
+    schema: z.object({
+      guidanceMessage: z
+        .string()
+        .describe(
+          'A short, engaging and personalized guidance message, using emojis where appropriate.'
+        ),
+    }),
+  },
+  prompt: `You are an attendance guidance assistant. Your tone is like a friendly, modern coach.
+Based on the user's situation, provide a short (1-2 sentences), encouraging, or cautionary message. Use emojis where appropriate.
 
-Current attendance: {{{attendancePercentage}}}%
+- If they are safe, congratulate them and mention their flexibility.
+- If they are in the warning zone, give them a direct but motivating heads-up.
 
+Situation:
+- Attendance: {{{attendancePercentage}}}%
+- Status: {{#if isSafe}}Safe ✅{{else}}Warning ⚠️{{/if}}
 {{#if isSafe}}
-  Your attendance is excellent at {{{attendancePercentage}}}%! Keep up the great work. You can still miss up to {{{classesToMiss}}} classes without dropping below the 75% threshold.
+- Flexibility: You can miss up to {{{classesToMiss}}} more classes.
 {{else}}
-  Your attendance is {{{attendancePercentage}}}%, which is below the 75% threshold. To get back on track and reach at least 75% attendance, you need to attend {{{classesToAttend}}} more classes. Focus on attending these to improve your standing.
+- Goal: You need to attend the next {{{classesToAttend}}} classes to reach the 75% mark.
 {{/if}}`,
 });
 
@@ -118,7 +133,12 @@ const personalizedAttendanceGuidanceFlow = ai.defineFlow(
     if (!output) {
       throw new Error('Failed to generate guidance message.');
     }
-    return output;
+
+    return {
+      guidanceMessage: output.guidanceMessage,
+      classesToMiss,
+      classesToAttend,
+    };
   }
 );
 

@@ -44,6 +44,8 @@ export async function calculateAttendanceAction(
         percentage,
         status,
         guidanceMessage: guidanceResult.guidanceMessage,
+        classesToMiss: guidanceResult.classesToMiss,
+        classesToAttend: guidanceResult.classesToAttend,
       },
       errors: null,
     };
