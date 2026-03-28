@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "AttendanceRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AttendanceRecord",
+      "type": "object",
+      "description": "Represents a single attendance record, capturing input data, calculated performance metrics, and a dynamic guidance message.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AttendanceRecord entity."
+        },
+        "totalClasses": {
+          "type": "number",
+          "description": "The total number of classes planned for a specific period."
+        },
+        "attendedClasses": {
+          "type": "number",
+          "description": "The actual number of classes attended by the user for the period."
+        },
+        "percentage": {
+          "type": "number",
+          "description": "The calculated attendance percentage, derived from attendedClasses divided by totalClasses."
+        },
+        "status": {
+          "type": "string",
+          "description": "The attendance status, indicating whether the user is 'Safe' (>= 75% attendance) or in 'Warning' (< 75% attendance)."
+        },
+        "guidanceMessage": {
+          "type": "string",
+          "description": "A dynamic, AI-generated message providing personalized advice or encouragement based on the attendance status."
+        },
+        "recordDate": {
+          "type": "string",
+          "description": "Timestamp indicating when this attendance record was created or saved.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "totalClasses",
+        "attendedClasses",
+        "percentage",
+        "status",
+        "guidanceMessage",
+        "recordDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/attendanceRecords/{attendanceRecordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores individual attendance records for a specific user. Each record captures input data, calculated performance metrics, and a dynamic guidance message. Access is restricted to the owning user based on the path. Includes denormalized 'ownerId' implicitly via the path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns these attendance records. This ID directly corresponds to `request.auth.uid`."
+            },
+            {
+              "name": "attendanceRecordId",
+              "description": "The unique identifier for a specific attendance record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for Attendify focuses on strong user data isolation and clear ownership by adopting a hierarchical, path-based model. Each user's attendance records will be stored in a dedicated subcollection under their unique user ID. The primary path will be `/users/{userId}/attendanceRecords/{attendanceRecordId}`.\n\nThis structure achieves **Authorization Independence** by making the `userId` an explicit component of the path for every `AttendanceRecord` document. This means that Firestore security rules can determine access rights by directly comparing `request.auth.uid` with the `{userId}` segment in the document's path. No `get()` operations are required to check a parent document's owner or members, thereby preventing rule dependencies and enabling atomic write operations (e.g., creating a new record without first reading the user's document).\n\nThis design also inherently supports **Query-Able Permissions (QAPs)**. When a user requests to list their attendance records, they will query `/users/{request.auth.uid}/attendanceRecords`. The security rules will directly enforce that the `{userId}` in the path matches `request.auth.uid`. This guarantees that users can only fetch their own data and that the Firestore query itself is secure and efficient, acting as a direct lookup rather than a filter on a potentially larger, unauthorized dataset. This adherence to structural segregation ensures that all documents within a user's `attendanceRecords` subcollection share the same security posture (only the owning user can access them)."
+  }
+}

@@ -1,0 +1,97 @@
+/**
+ * Core Philosophy: This ruleset implements a strict user-ownership model, ensuring that all
+ * user-generated data is private and isolated. Each user can only access and manage their
+ * own information, preventing any cross-user data exposure.
+ *
+ * Data Structure: The data is organized hierarchically under a top-level `users` collection.
+ * All specific user content, such as `attendanceRecords`, is stored in subcollections
+ * directly under that user's unique document (`/users/{userId}/...`). This structure makes
+ * ownership explicit in the document path.
+ *
+ * Key Security Decisions:
+ * - User Isolation: A user's authentication UID (`request.auth.uid`) is directly compared
+ *   against the `{userId}` wildcard in the path, forming the cornerstone of all security checks.
+ * - No User Listing: The rules explicitly forbid listing the entire `/users` collection to
+ *   protect user privacy and prevent data scraping.
+ * - Ownership is Path-Based: Authorization relies on the document path rather than fields
+ *   within the document. This is more performant as it avoids extra `get()` calls and ensures
+ *   security logic is simple and tied directly to the data's location.
+ * - Secure by Default: Access is denied by default, and permissions are granted explicitly
+ *   for specific, authenticated, and authorized actions.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to improve readability and maintainability.
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * A stricter version of isOwner for update and delete operations.
+     * It ensures the document being modified actually exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    /**
+     * On create, validates that the document's internal `id` field matches its ID in the path.
+     * This ensures relational integrity from the moment of creation.
+     */
+    function hasConsistentId(docId) {
+      return request.resource.data.id == docId;
+    }
+
+    /**
+     * On update, ensures that the document's internal `id` field cannot be changed.
+     * This protects the primary key and relational integrity of the document.
+     */
+    function isIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * @description Rules for the user's primary document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user can create their own user document.
+     * @deny (list) No user, authenticated or not, can list all user documents.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for a user's private attendance records.
+     * @path /users/{userId}/attendanceRecords/{attendanceRecordId}
+     * @allow (create) An authenticated user can create an attendance record for themselves.
+     * @deny (get) An authenticated user CANNOT get an attendance record belonging to another user.
+     * @principle Enforces document ownership for all operations and validates relational integrity.
+     */
+    match /users/{userId}/attendanceRecords/{attendanceRecordId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && hasConsistentId(attendanceRecordId);
+      allow update: if isExistingOwner(userId) && isIdImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
