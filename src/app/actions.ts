@@ -1,6 +1,5 @@
 'use server';
 
-import { getPersonalizedAttendanceGuidance } from '@/ai/flows/personalized-attendance-guidance';
 import type { CalculationState } from '@/lib/types';
 import { z } from 'zod';
 
@@ -33,9 +32,24 @@ export async function calculateAttendanceAction(
   const { totalClasses, attendedClasses } = validatedFields.data;
 
   try {
-    const guidanceResult = await getPersonalizedAttendanceGuidance({ totalClasses, attendedClasses });
     const percentage = totalClasses > 0 ? (attendedClasses / totalClasses) * 100 : 0;
     const status = percentage >= 75 ? 'Safe' : 'Warning';
+
+    let classesToMiss = 0;
+    let classesToAttend = 0;
+
+    if (status === 'Safe') {
+      // Calculate how many future classes can be missed while staying at or above 75%
+      // A / (T + x) >= 0.75  =>  x <= A/0.75 - T
+      classesToMiss = Math.floor(attendedClasses / 0.75 - totalClasses);
+    } else {
+      // Calculate how many future classes must be attended to reach 75%
+      // (A + x) / (T + x) >= 0.75  => x >= (0.75*T - A) / 0.25
+      classesToAttend = Math.ceil((0.75 * totalClasses - attendedClasses) / 0.25);
+    }
+    
+    classesToMiss = Math.max(0, classesToMiss);
+    classesToAttend = Math.max(0, classesToAttend);
 
     return {
       data: {
@@ -43,17 +57,16 @@ export async function calculateAttendanceAction(
         attendedClasses,
         percentage,
         status,
-        guidanceMessage: guidanceResult.guidanceMessage,
-        classesToMiss: guidanceResult.classesToMiss,
-        classesToAttend: guidanceResult.classesToAttend,
+        classesToMiss,
+        classesToAttend,
       },
       errors: null,
     };
   } catch (error) {
-    console.error('AI guidance generation failed:', error);
+    console.error('Calculation failed:', error);
     return {
       data: null,
-      errors: { _form: ['Failed to generate AI guidance. Please try again.'] },
+      errors: { _form: ['Failed to calculate attendance. Please try again.'] },
     };
   }
 }

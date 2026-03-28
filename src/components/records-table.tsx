@@ -9,18 +9,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogDescription,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { BotMessageSquare, FileText, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { FileText, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 type RecordsTableProps = {
   records: AttendanceRecord[];
@@ -47,7 +39,6 @@ export function RecordsTable({ records }: RecordsTableProps) {
             <TableHead>Date</TableHead>
             <TableHead className="text-center">Percentage</TableHead>
             <TableHead className="text-center">Status</TableHead>
-            <TableHead className="text-right">AI Guidance</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -72,29 +63,6 @@ export function RecordsTable({ records }: RecordsTableProps) {
                   }
                   {record.status}
                 </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      View
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="backdrop-blur-sm bg-white/30 dark:bg-black/30">
-                    <DialogHeader>
-                      <DialogTitle className="flex items-center gap-2">
-                        <BotMessageSquare className="w-5 h-5 text-primary" />
-                        AI Guidance
-                      </DialogTitle>
-                      <DialogDescription>
-                        For your record on {format(new Date(record.recordDate), 'eeee, MMMM d, yyyy')}
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="py-4 text-sm text-foreground/90">
-                      {record.guidanceMessage}
-                    </div>
-                  </DialogContent>
-                </Dialog>
               </TableCell>
             </TableRow>
           ))}

@@ -307,8 +307,6 @@ export default function AttendanceCalculator() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 space-y-6">
-                    <p className="text-center text-base font-medium text-foreground/90">{state.data.guidanceMessage}</p>
-
                     <div className="space-y-2">
                         <div className="flex justify-between items-baseline">
                             <span className="text-sm font-medium text-muted-foreground">Attendance Progress</span>

@@ -4,7 +4,6 @@ export type AttendanceRecord = {
   attendedClasses: number;
   percentage: number;
   status: 'Safe' | 'Warning';
-  guidanceMessage: string;
   recordDate: Date;
   classesToMiss?: number;
   classesToAttend?: number;
@@ -15,7 +14,6 @@ export type AttendanceResult = {
   attendedClasses: number;
   percentage: number;
   status: 'Safe' | 'Warning';
-  guidanceMessage: string;
   classesToMiss: number;
   classesToAttend: number;
 };

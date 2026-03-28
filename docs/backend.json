@@ -26,10 +26,6 @@
           "type": "string",
           "description": "The attendance status, indicating whether the user is 'Safe' (>= 75% attendance) or in 'Warning' (< 75% attendance)."
         },
-        "guidanceMessage": {
-          "type": "string",
-          "description": "A dynamic, AI-generated message providing personalized advice or encouragement based on the attendance status."
-        },
         "recordDate": {
           "type": "string",
           "description": "Timestamp indicating when this attendance record was created or saved.",
@@ -50,7 +46,6 @@
         "attendedClasses",
         "percentage",
         "status",
-        "guidanceMessage",
         "recordDate"
       ]
     }
