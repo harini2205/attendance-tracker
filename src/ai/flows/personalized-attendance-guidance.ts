@@ -109,18 +109,18 @@ const personalizedAttendanceGuidanceFlow = ai.defineFlow(
     let classesToAttend = 0;
 
     if (isSafe) {
-      const minRequiredForSafe = Math.ceil(0.75 * input.totalClasses);
-      // classesToMiss calculates how many classes are *above* the 75% threshold
-      classesToMiss = input.attendedClasses - minRequiredForSafe;
-      // Ensure classesToMiss is not negative if attendance is exactly 75% or slightly above due to ceiling.
-      classesToMiss = Math.max(0, classesToMiss);
+      // Calculate how many future classes can be missed while staying at or above 75%
+      // A / (T + x) >= 0.75  =>  x <= A/0.75 - T
+      classesToMiss = Math.floor(input.attendedClasses / 0.75 - input.totalClasses);
     } else {
-      const minRequiredFor75 = Math.ceil(0.75 * input.totalClasses);
-      // classesToAttend calculates how many more classes are needed to reach 75%
-      classesToAttend = minRequiredFor75 - input.attendedClasses;
-      // Ensure classesToAttend is not negative in case of unexpected input, though unlikely with isSafe check.
-      classesToAttend = Math.max(0, classesToAttend);
+      // Calculate how many future classes must be attended to reach 75%
+      // (A + x) / (T + x) >= 0.75  => x >= (0.75*T - A) / 0.25
+      classesToAttend = Math.ceil((0.75 * input.totalClasses - input.attendedClasses) / 0.25);
     }
+
+    // Ensure values are not negative
+    classesToMiss = Math.max(0, classesToMiss);
+    classesToAttend = Math.max(0, classesToAttend);
 
     const promptInput = {
       attendancePercentage: attendancePercentage.toFixed(2),
