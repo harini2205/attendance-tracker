@@ -56,7 +56,7 @@ export function RecordsTable({ records }: RecordsTableProps) {
           {records.map((record) => (
             <TableRow key={record.id}>
               <TableCell className="font-medium">
-                {format(new Date(record.createdAt), 'MMM d, yyyy')}
+                {format(new Date(record.recordDate), 'MMM d, yyyy')}
               </TableCell>
               <TableCell className="text-center">{record.totalClasses}</TableCell>
               <TableCell className="text-center">{record.attendedClasses}</TableCell>
@@ -85,7 +85,7 @@ export function RecordsTable({ records }: RecordsTableProps) {
                         AI Guidance
                       </DialogTitle>
                       <DialogDescription>
-                        {format(new Date(record.createdAt), 'eeee, MMMM d, yyyy')}
+                        {format(new Date(record.recordDate), 'eeee, MMMM d, yyyy')}
                       </DialogDescription>
                     </DialogHeader>
                     <div className="py-4 text-sm text-foreground">

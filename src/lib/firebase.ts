@@ -1,29 +1,26 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
-
-// IMPORTANT: Create a .env.local file in the root of your project and add your Firebase configuration.
-// For more information, see: https://firebase.google.com/docs/web/learn-more#config-object
-//
-// .env.local file contents:
-// NEXT_PUBLIC_FIREBASE_API_KEY="your-api-key"
-// NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your-auth-domain"
-// NEXT_PUBLIC_FIREBASE_PROJECT_ID="your-project-id"
-// NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="your-storage-bucket"
-// NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-messaging-sender-id"
-// NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+export type AttendanceRecord = {
+  id: string;
+  totalClasses: number;
+  attendedClasses: number;
+  percentage: number;
+  status: 'Safe' | 'Warning';
+  guidanceMessage: string;
+  recordDate: Date;
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+export type AttendanceResult = {
+  totalClasses: number;
+  attendedClasses: number;
+  percentage: number;
+  status: 'Safe' | 'Warning';
+  guidanceMessage: string;
+};
 
-const db = getFirestore(app);
-
-export { db };
+export type CalculationState = {
+  data: AttendanceResult | null;
+  errors?: {
+    totalClasses?: string[];
+    attendedClasses?: string[];
+    _form?: string[];
+  } | null;
+};

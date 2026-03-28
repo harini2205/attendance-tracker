@@ -5,7 +5,7 @@ export type AttendanceRecord = {
   percentage: number;
   status: 'Safe' | 'Warning';
   guidanceMessage: string;
-  createdAt: Date;
+  recordDate: Date;
 };
 
 export type AttendanceResult = {
