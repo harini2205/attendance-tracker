@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { CalculationState } from '@/lib/types';
-import { Calculator, Save, PartyPopper, Frown, TrendingDown, Sparkles } from 'lucide-react';
+import { Calculator, Save, PartyPopper, Frown, TrendingDown, Sparkles, TrendingUp } from 'lucide-react';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -83,6 +83,44 @@ function BunkPrediction({ attended, total }: { attended: number; total: number }
             {predictions.map(p => (
               <div key={p.bunks} className="flex justify-between items-center">
                 <span className="text-muted-foreground">If you bunk {p.bunks} class{p.bunks > 1 ? 'es' : ''}:</span>
+                <span className={cn('font-bold text-base', p.isSafe ? 'text-green-500' : 'text-red-500')}>
+                  {p.newPercentage.toFixed(2)}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AttendanceIncreasePrediction({ attended, total }: { attended: number; total: number }) {
+  if (total === 0) return null;
+
+  const predictions = [1, 2, 3].map(attends => {
+    const newAttended = attended + attends;
+    const newTotal = total + attends;
+    const newPercentage = newTotal > 0 ? (newAttended / newTotal) * 100 : 0;
+    const isSafe = newPercentage >= 75;
+    return {
+      attends,
+      newPercentage,
+      isSafe,
+    };
+  });
+
+  return (
+    <div className="p-4 rounded-lg bg-secondary/50 dark:bg-black/20">
+      <div className="flex items-start gap-3">
+        <TrendingUp className="h-6 w-6 mt-1 flex-shrink-0 text-muted-foreground" />
+        <div className="flex-grow">
+          <h4 className="font-semibold text-foreground">Attendance Boost</h4>
+          <p className="text-xs text-muted-foreground">How attending future classes improves your score.</p>
+          <div className="text-sm mt-3 space-y-2">
+            {predictions.map(p => (
+              <div key={p.attends} className="flex justify-between items-center">
+                <span className="text-muted-foreground">If you attend {p.attends} class{p.attends > 1 ? 'es' : ''}:</span>
                 <span className={cn('font-bold text-base', p.isSafe ? 'text-green-500' : 'text-red-500')}>
                   {p.newPercentage.toFixed(2)}%
                 </span>
@@ -232,6 +270,8 @@ export default function AttendanceCalculator() {
             </Card>
 
           <BunkPrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
+
+          <AttendanceIncreasePrediction attended={state.data.attendedClasses} total={state.data.totalClasses} />
 
           <Button
             onClick={handleSave}
