@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Attendify',
-  description: 'Your simple and smart attendance tracker.',
+  title: 'Predictify',
+  description: 'Predict before you bunk',
 };
 
 export default function RootLayout({

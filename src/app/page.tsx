@@ -47,9 +47,9 @@ export default function Home() {
             </div>
             <div>
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-                Attendify
+                Predictify
                 </h1>
-                <p className="text-muted-foreground text-md">Smart attendance tracking.</p>
+                <p className="text-muted-foreground text-md">Predict before you bunk.</p>
             </div>
           </div>
           <div>
